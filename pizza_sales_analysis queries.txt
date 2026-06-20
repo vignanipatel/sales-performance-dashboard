@@ -1,0 +1,94 @@
+pizza_sales_analysis queries 
+
+select * from pizza_sales
+ 
+use [pizza db]
+------------------------------------------------------------------------------
+1)total revenue
+
+ select sum(total_price) as total_revenue 
+ from pizza_sales
+------------------------------------------------------------------------------
+2)average order value
+
+ select sum(total_price) / count(distinct order_id) as avg_order_value 
+ from pizza_sales
+-------------------------------------------------------------------------------
+3)total pizzas sold
+
+ select sum(quantity) as total_sold
+ from pizza_sales
+-------------------------------------------------------------------------------
+4)total orders placed
+
+ select count(distinct order_id) as total_orders 
+ from pizza_sales
+-------------------------------------------------------------------------------
+5)average pizzas per oder
+
+ select cast( sum(quantity) as decimal(10,2)) /
+ cast(count( distinct order_id) as decimal(10,2)) 
+ from pizza_sales
+-------------------------------------------------------------------------------
+ 6)daily orders
+
+ select DATENAME(dw,order_date) as orders_day , count( distinct order_id) as total_orders
+ from pizza_sales
+ group by DATENAME(dw,order_date)
+---------------------------------------------------------------------------------
+ 7)hourly trend
+
+ select DATEPART(hour, order_time) as daily_hours , 
+ count(distinct order_id) as orders 
+ from pizza_sales
+ group by DATEPART(hour, order_time)
+ order by DATEPART(hour, order_time) asc;
+-----------------------------------------------------------------------------------
+ 8)percentage sales by pizza category 
+
+select pizza_category ,
+sum(total_price) as total_sales,
+sum(total_price)*100/
+(select sum(total_price) from pizza_sales where month(order_date) = 1 ) as pct
+from pizza_sales
+where month(order_date) = 1
+group by pizza_category;
+----------------------------------------------------------------------------------
+ 9)percentage sales of pizza by size
+
+select pizza_size ,
+sum(total_price) as total_sales,
+cast(sum(total_price)*100/
+(select sum(total_price)  from pizza_sales)  as decimal (10,2)) as pct
+from pizza_sales
+group by pizza_size
+order by pct desc;
+-----------------------------------------------------------------------------------
+10)total pizzas sold by category
+
+select  distinct pizza_category, sum(quantity) as total_orders
+from pizza_sales
+group by pizza_category;
+-----------------------------------------------------------------------------------
+11)top five best sellers by total pizzas sold
+
+with best_pizzas_sold as (
+select pizza_name, sum(quantity) as total_pizzas_sold , 
+dense_rank() over (order by  sum(quantity) desc) as top_rank
+from pizza_sales
+group by pizza_name)
+select * from best_pizzas_sold
+where top_rank <= 5;
+-------------------------------------------------------------------------------------
+12)bottom five worst sellers by total pizzas sold
+
+ with worst_pizza_sellers as (
+SELECT
+    pizza_name,
+    SUM(quantity) AS total_sold,
+    DENSE_RANK() OVER (ORDER BY SUM(quantity)) AS rank_no
+FROM pizza_sales
+GROUP BY pizza_name
+)
+select * from worst_pizza_sellers
+where rank_no <=5;
