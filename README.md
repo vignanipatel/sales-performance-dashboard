@@ -177,5 +177,5 @@ This dashboard helps businesses:
 * Dashboard_Screenshot.png
 
 ---
-##Author 
+## Author 
 Vignani Erram | Data Analytics Enthusiast
