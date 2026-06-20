@@ -166,16 +166,7 @@ This dashboard helps businesses:
 * Excel Reporting
 * Business Analysis
 * Data Visualization
-
----
-
-## Project Files
-
-* Sales_Performance_Dashboard.xlsx
-* SQL_Queries.sql
-* Dataset.xlsx
-* Dashboard_Screenshot.png
-
+  
 ---
 ## Author 
 Vignani Erram | Data Analytics Enthusiast
